@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opse"
+version = "0.1.0"
+description = "OPSE (Zero-Data On-policy Self-Evolution of Large Language Models): a model writes its own problems and hints and distills them back into itself with on-policy self-distillation."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# The heavy dependencies (torch, vllm, ray, flash-attn) are pinned in requirements/, not here.
+# Supported installs: none at all (the scripts put the repository and the matching third_party/verl_* fork on
+# PYTHONPATH), or editable (`pip install -e .`; it declares no dependencies). A regular (non-editable) install is
+# not supported: the scripts and configs are read from the repository checkout, the datasets from DATA_DIR. Never
+# install the two veRL forks under third_party/.
+
+[project.scripts]
+opse = "opse.cli:main"       # one subcommand per stage (opse --help); also `python -m opse`
+
+[tool.setuptools.packages.find]
+include = ["opse*"]
+
+[tool.setuptools.package-data]
+"opse.eval" = ["seed_manifest.json"]    # hashes of the eval protocol only (no data)

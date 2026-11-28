@@ -1,0 +1,14 @@
+# Adapted from E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License, see licenses/E2-OPSD-MIT.txt.
+# DISTILL_METHOD=opsd (the default): OPSD, the on-policy self-distillation loss as E2-OPSD implements it (policy loss
+# `opsd`, opse/distill/opsd_loss.py). The loss keys of E2-OPSD's configs/release/qwen3_1_7b_thinking/opsd.yaml,
+# unchanged in its port to Qwen3-4B-Instruct-2507:
+#   per token, forward KL(p_T || p_S) (beta 0) on the teacher's top-100 tokens plus a tail bucket, each
+#   (token, bucket) term clipped at 0.05 before the sum; token mean over the response (no rollout IS weights reach
+#   the loss: see rollout_is in configs/distill_qwen3_4b_instruct.yaml).
+method: opsd
+beta: 0.0
+jsd_token_clip: 0.05
+full_logit_distill: true
+distill_add_tail: true
+top_k_distill: 100
+teacher_mode: frozen

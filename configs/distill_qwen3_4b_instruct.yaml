@@ -1,0 +1,90 @@
+# Adapted from E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License, see licenses/E2-OPSD-MIT.txt.
+# Stage 4 of the hN recipe: on-policy self-distillation of Qwen3-4B-Instruct-2507 on the 1600 selected synthetic rows
+# (syn_hN). These are the settings SHARED by the three distillation methods; the loss settings of each method are in
+# configs/distill_methods/<method>.yaml (opsd = OPSD, the default; ead = EAD; eopd = OPSD + EOPD).
+# scripts/stage4_distill.sh appends the method file to this one, fills in the env.sh placeholders (and RUN) and hands
+# the result to scripts/lib/run_verl.sh (a key may appear in only one of the two files).
+#
+#  - teacher: the frozen initial model (teacher_mode frozen, set per method). The teacher sees "problem + the
+#    generator's hint" (extra_info.solution, privileged_text_mode solution_only); the student sees only the benchmark
+#    (eval) prompt of the problem. No reward enters the loss.
+#  - budget: 200 optimizer steps. 160 prompts per round (per_device 20 x 8 GPUs) x 8 samples, mini-batch 32 prompts
+#    -> 5 optimizer steps per round; 1600 rows / 160 = 10 rounds = 50 steps per pass (data.shuffle=False, sequential),
+#    so 200 steps = 4 passes. Warmup 5 steps, then constant LR 1e-6 (so a resumed run continues the same schedule).
+#  - checkpoints: save_steps 5 (one per round). save_best_only with no in-training validation (eval_steps -1) keeps
+#    only the first (step 5) and the latest checkpoint and deletes the others at each save, so
+#    scripts/merge_watch.sh must convert every wanted step (10, 20, .., 200) to <run>/hf/step-N while training runs.
+#    Full FSDP checkpoints (model, optimizer, dataloader state) for every method, so every run can resume.
+#  - the validation keys below are never executed during training; the 38k evaluation runs separately
+#    (scripts/stage5_eval.sh, configs/eval_qwen3_4b_instruct.yaml).
+#  - memory placement for 8 x 80 GB GPUs (no algorithmic effect): vLLM 0.5 of the memory with sleep mode and
+#    free_cache_engine off (with sleep mode on, the CUDA-IPC weight sync fails: 'CUDA error: invalid argument');
+#    chunked prefill with max_num_batched_tokens 16384 (scheduling only); actor micro-batches packed to 18432 tokens
+#    (dynamic batching). 18432 is also the teacher's prompt + response budget (the teacher prompt is left-truncated
+#    on overflow) and, for EAD, whose AGD RMS entropy gap is computed per micro-batch, it changes the loss scale:
+#    keep it.
+#  - use_kl_loss false: the reference-policy KL term would have weight 0 (kl_loss_coef 0 for every distillation
+#    method); turning it off drops the reference worker and its forward pass. The frozen teacher is the actor's own
+#    shadow copy of the initial weights, not the reference worker.
+#  - calculate_entropy true: the student's full-vocabulary entropy (EAD's routing and damping; logged as actor/entropy
+#    by OPSD and EOPD). The teacher's entropy is always computed by its forward.
+model_path: ${BASE_MODEL}
+use_lora: false
+seed: 42
+full_determinism: false
+learning_rate: 1e-6
+num_epochs: 30
+training_step_unit: optimizer
+total_training_steps: 200          # scripts/stage4_distill.sh: TOTAL_STEPS (default 200), a multiple of 5
+per_device_batch_size: 20
+group_size: 8
+ppo_mini_batch_size: 32
+max_grad_norm: 0.1
+warmup_steps: 5
+weight_decay: 0.01
+max_train_samples: 60000
+save_steps: 5
+eval_steps: -1
+save_best_only: true
+checkpoint_retention_mode: full
+# rollout_is / rollout_is_threshold: inactive, as in the reported runs. veRL computes the truncated importance weights
+# only from rollout log-probs, which the rollout does not return (actor_rollout_ref.rollout.calculate_log_probs keeps
+# its default false), so no importance weights reach the loss. Kept so that the launched config is the reported one.
+rollout_is: token
+rollout_is_threshold: 2.0
+max_prompt_length: 2048
+max_completion_length: 16384
+val_max_completion_length: 38912
+actor_max_token_len_per_gpu: 18432
+temperature: 1.0
+top_p: 0.95
+top_k_sampling: 20
+student_enable_thinking: false
+val_enable_thinking: false
+val_do_sample: true
+val_n: 8
+val_temperature: 0.6
+val_top_p: 0.95
+val_top_k: 20
+val_batch_size: 16
+eval_compute_entropy: true
+calculate_entropy: true
+entropy_from_logits_with_chunking: true
+entropy_chunk_size: 512
+teacher_enable_thinking: false
+privileged_text_mode: solution_only
+vllm_gpu_memory_utilization: 0.5
+vllm_tensor_parallel_size: 1
+free_cache_engine: false
+enable_sleep_mode: false
+rollout_max_num_batched_tokens: 16384
+use_kl_loss: false
+output_dir: ${OUT_DIR}/${RUN}
+run_tag: ckpt
+data_dir: ${DATA_DIR}
+train_dataset: syn_hN              # scripts/stage4_distill.sh: TRAIN_DATASET
+val_dataset: amc23,aime24,aime25,hmmt25
+project_name: opse
+experiment_name: qwen3_4b_instruct_${RUN}
+val_before_train: false
+n_gpus_per_node: 8

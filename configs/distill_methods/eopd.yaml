@@ -1,0 +1,21 @@
+# Adapted from E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License, see licenses/E2-OPSD-MIT.txt.
+# DISTILL_METHOD=eopd: OPSD + EOPD, E2-OPSD's port of EOPD to the frozen self-teacher (policy loss `eopd`,
+# opse/distill/eopd_loss.py). The loss keys of E2-OPSD's configs/release/qwen3_1_7b_thinking/eopd.yaml, ported to
+# Qwen3-4B-Instruct-2507 as the OPSD and EAD loss keys are (unchanged; thinking off and the other settings are the
+# shared config's):
+#   PPO-clipped sampled reverse KL (advantage log p_T(y) - log pi_old(y), clip ratios 0.2 / 0.2 of the actor config)
+#   + eopd_fkl_coef x forward KL on the teacher's renormalised top-16, only where the teacher entropy is >= 0.8.
+# beta, jsd_token_clip and distill_add_tail are read by no EOPD code; they are set as in that config, so the policy
+# loss config is the same. The release config's checkpoint keys (save_best_only_keep_latest false, and its launcher's
+# actor checkpoint.save_contents [hf_model]) belong to its best-checkpoint-only retention, which cannot resume and
+# leaves no FSDP checkpoint to merge; every method here keeps the shared full checkpoints (docs/PIPELINE.md, stage 4).
+method: eopd
+beta: 0.0
+jsd_token_clip: 0.0
+full_logit_distill: true
+distill_add_tail: false
+top_k_distill: 16
+teacher_mode: frozen
+teacher_temperature: 1.0
+eopd_entropy_threshold: 0.8
+eopd_fkl_coef: 1.0

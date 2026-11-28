@@ -1,0 +1,15 @@
+env.local.sh
+# the run directories of env.sh, anchored to the repository root (an unanchored models/ would also hide the vendored
+# third_party/verl_*/verl/models packages)
+/models/
+/outputs/
+/checkpoints/
+/gen_out/
+/logs/
+/runtime_cache/
+__pycache__/
+*.pyc
+*.egg-info/
+# data/ (the default DATA_DIR) ships only its README: the downloaded eval sets and the datasets the pipeline writes
+data/*
+!data/README.md

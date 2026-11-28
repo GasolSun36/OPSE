@@ -1,0 +1,35 @@
+OPSE
+Copyright (c) 2026 The OPSE Authors. The code is licensed under the MIT License (LICENSE).
+
+This repository includes no model weights and no data. It includes or adapts the third-party code below, and its
+scripts download third-party models and evaluation data:
+
+1. E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License.
+   Copyright (c) 2026 The E²-OPSD Authors; Copyright (c) 2026 BPM Team of Tsinghua University.
+   Adapted (each file carries a notice): opse/common/prompts.py,
+   opse/distill/{train,teacher,opsd_loss,ead_loss,eopd_loss,reward}.py, opse/eval/table.py,
+   scripts/stage4_distill.sh, scripts/lib/{run_verl,eval_cell,distill_env}.sh,
+   configs/{distill,eval}_qwen3_4b_instruct.yaml, configs/distill_methods/{opsd,ead,eopd}.yaml.
+   Full text: licenses/E2-OPSD-MIT.txt.
+
+2. veRL (https://github.com/volcengine/verl), Apache License 2.0. Two modified copies, never installed:
+   - third_party/verl_distill: the E2-OPSD fork of veRL 0.8.0.dev0 (commit 59f53cc4), with two OPSE changes;
+     see its LICENSE, Notice.txt and MODIFICATIONS.md.
+   - third_party/verl_generator: veRL main at commit 9f32d4f2 (0.7.0.dev), as distributed with OPD
+     (https://github.com/thunlp/OPD, "Rethinking On-Policy Distillation of Large Language Models", arXiv:2604.13016),
+     with OPD's and OPSE's changes; see its LICENSE, Notice.txt and MODIFICATIONS.md. Changed files carry a notice.
+
+3. Ask-to-Distill question filters (comp_filter / strong_filter), Apache License 2.0:
+   opse/bank/ask2distill/ (see its README.md). Full text: licenses/Ask-to-Distill-Apache-2.0.txt.
+
+4. Evaluation data (not included): scripts/setup/download_eval_data.py downloads it from its sources, under the
+   sources' licenses, into $DATA_DIR/verl/{amc23,aime24,aime25,hmmt25} and their concatenation (see data/README.md):
+   - AMC23, AIME24, AIME25: Leyiii/RLCSD (RLCSD data: MIT), compiled from AI-MO/aimo-validation-amc (AMC23),
+     math-ai/aime24 (AIME24) and opencompass/AIME2025 (AIME25). AMC23 and AIME24 as compiled by AI-MO and math-ai:
+     Apache License 2.0; AIME25 as compiled by OpenCompass: MIT.
+   - HMMT February 2025 (Harvard-MIT Mathematics Tournament, distributed by MathArena): CC BY-NC-SA 4.0. Neither
+     MathArena nor HMMT endorses this project.
+
+5. Models (downloaded by scripts/setup/download_models.sh, not included): Qwen/Qwen3-4B-Instruct-2507 and
+   Qwen/Qwen3-Embedding-4B, Apache License 2.0. The released OPSE model is fine-tuned from
+   Qwen3-4B-Instruct-2507.

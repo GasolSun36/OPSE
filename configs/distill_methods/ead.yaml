@@ -1,0 +1,14 @@
+# Adapted from E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License, see licenses/E2-OPSD-MIT.txt.
+# DISTILL_METHOD=ead: EAD, E2-OPSD's entropy-aware distillation without exemplar retrieval (policy loss `e2opsd`,
+# opse/distill/ead_loss.py). The loss keys of E2-OPSD's configs/release/qwen3_1_7b_thinking/e2opsd.yaml, with the
+# teacher context of OPSD (problem + hint) instead of retrieved exemplars (egt off). The paper's EAD variant (README.md,
+# Performance) was trained with these settings:
+#   OPSD's support (teacher top-100 + tail) and per-(token, bucket) clip 0.05, but per token the forward KL(p_T || p_S)
+#   or the reverse KL(p_S || p_T), routed by the sign of the entropy gap H_S - H_T (BER) and weighted by
+#   gap^2 / (gap^2 + rms^2) (AGD, rms over the micro-batch, all-reduced over ranks).
+method: e2opsd
+jsd_token_clip: 0.05
+full_logit_distill: true
+distill_add_tail: true
+top_k_distill: 100
+teacher_mode: frozen

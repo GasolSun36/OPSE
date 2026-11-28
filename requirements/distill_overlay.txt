@@ -1,0 +1,19 @@
+# Distillation env (simple filter + parquet, selection, distillation training, checkpoint merge, evaluation):
+# a `python -m venv --system-site-packages` overlay on the generator env, with these packages installed into the venv.
+# veRL is NOT installed: the scripts put third_party/verl_distill (verl 0.8.0.dev0, E2-OPSD fork) first on PYTHONPATH.
+# requirements/frozen/distill_env_pip_freeze.txt is the full effective set (base env + overlay) of the original runs.
+datasets==5.0.0
+fsspec==2026.4.0
+hydra-core==1.3.4
+latex2sympy2_extended==1.10.2
+math-verify==0.8.0
+pandas==3.0.3
+peft==0.19.1
+pyarrow==25.0.0
+pybind11==3.0.4
+pylatexenc==2.10
+sentence-transformers==5.6.1
+tensorboard==2.20.0
+tqdm==4.69.0
+transformers==4.57.3
+wandb==0.28.1

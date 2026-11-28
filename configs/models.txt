@@ -1,0 +1,6 @@
+# Models under $MODEL_DIR (env.sh), one directory per model, named as in column 1. Every job runs with
+# HF_HUB_OFFLINE=1, so they must be local: bash scripts/setup/download_models.sh
+# These two are everything the method uses (no external or stronger model anywhere).
+# <dir name>               <HF repo id>                  <revision>
+Qwen3-4B-Instruct-2507     Qwen/Qwen3-4B-Instruct-2507   cdbee75f17c01a7cc42f958dc650907174af0554
+Qwen3-Embedding-4B         Qwen/Qwen3-Embedding-4B       5cf2132abc99cad020ac570b19d031efec650f2b

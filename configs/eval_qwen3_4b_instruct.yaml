@@ -1,0 +1,75 @@
+# Adapted from E2-OPSD (https://github.com/orionfei/E2-OPSD), MIT License, see licenses/E2-OPSD-MIT.txt.
+# 38k paper-protocol evaluation config for Qwen3-4B-Instruct-2507 (E2-OPSD's GRPO config, used only in veRL val_only
+# mode by scripts/lib/eval_cell.sh). Placeholders are filled from env.sh when the cell renders this file.
+#
+# What the eval actually uses (the cell's command line and *_OVERRIDE variables set the rest):
+#   model_path               overridden per cell (MODEL_PATH_OVERRIDE: the merged checkpoint or the base model)
+#   val_dataset              overridden per cell (one benchmark: amc23 | aime24 | aime25 | hmmt25)
+#   val_n / val_batch_size   overridden per cell (n=16, val batch 32; the batch layout is part of the per-request seeds)
+#   val sampling             temperature 0.6, top_p 0.95, top_k 20, no thinking (E2-OPSD paper Table 5)
+#   val_max_completion_length 38912 response tokens; max_prompt_length 2048
+#   max_completion_length    only enters the vLLM max_model_len (max of train and val sequence budgets = 40960)
+#   seed                     42: PYTHONHASHSEED and the data seed; the eval seed is overridden per cell (17 | 42 | 1234)
+#   vllm_tensor_parallel_size 1 (one engine per GPU)
+# The training keys below are never executed (val_only) but are kept as in the original config so the rendered veRL
+# command is unchanged. veRL still loads a train parquet (at least one full train batch of 32 rows); it enters neither
+# the eval manifest nor the seeds. The cell passes the combined benchmark file amc23+aime24+aime25+hmmt25/val.parquet
+# (173 rows) as train_files, which overrides train_dataset below (see EVAL_TRAIN_DATASET in scripts/lib/eval_cell.sh).
+method: grpo
+model_path: ${BASE_MODEL}
+use_lora: false
+seed: 42
+full_determinism: false
+learning_rate: 1e-6
+num_epochs: 30
+training_step_unit: optimizer
+total_training_steps: 360
+per_device_batch_size: 32
+group_size: 8
+ppo_mini_batch_size: 32
+max_grad_norm: 0.1
+warmup_steps: 100
+weight_decay: 0.01
+max_train_samples: 60000
+save_steps: 60
+eval_steps: 60
+save_best_only: true
+checkpoint_retention_mode: full
+rollout_is: token
+rollout_is_threshold: 2.0
+max_prompt_length: 2048
+max_completion_length: 16384
+val_max_completion_length: 38912
+actor_max_token_len_per_gpu: 40960
+temperature: 1.0
+top_p: 0.95
+top_k_sampling: 20
+student_enable_thinking: false
+val_enable_thinking: false
+val_do_sample: true
+val_n: 8
+val_temperature: 0.6
+val_top_p: 0.95
+val_top_k: 20
+val_batch_size: 16
+eval_compute_entropy: true
+entropy_from_logits_with_chunking: true
+entropy_chunk_size: 512
+vllm_gpu_memory_utilization: 0.4
+vllm_tensor_parallel_size: 1
+n_gpus_per_node: 8
+output_dir: ${OUT_DIR}/eval_runs
+run_tag: train_360
+data_dir: ${DATA_DIR}
+train_dataset: syn_hN
+val_dataset: amc23,aime24,aime25,hmmt25
+use_wandb: false
+use_swanlab: false
+project_name: e2opsd
+experiment_name: qwen3_4b_instruct_grpo
+val_before_train: false
+save_best_only_keep_latest: false
+calculate_entropy: true
+kl_loss_coef: 0.001
+use_legacy_worker_impl: enable
+teacher_enable_thinking: false
