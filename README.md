@@ -246,13 +246,6 @@ The same synthesized and selected pairs, distilled with each loss (`opse distill
 Each round restarts the method from the previous round's selected checkpoint (not included in this repository; see
 docs/DEVIATIONS.md):
 
-| Round | AMC23 | AIME24 | AIME25 | HMMT25 | Avg. |
-|---|---|---|---|---|---|
-| Base | 85.6 (0.5) | 61.4 (0.5) | 47.1 (1.7) | 28.9 (0.2) | 55.7 (0.4) |
-| 1 | 88.3 (0.8) | 64.8 (1.2) | 51.2 (0.8) | 31.6 (0.4) | 59.0 (0.2) |
-| 2 | 89.5 (0.3) | 66.0 (1.8) | 56.2 (0.5) | 33.6 (0.5) | 61.3 (0.5) |
-| 3 | **90.0** (0.2) | **66.6** (0.4) | **59.0** (0.8) | **34.9** (1.1) | **62.6** (0.4) |
-
 <p align="center">
     <img src="assets/iterative_training.png" width="760"/>
 </p>
