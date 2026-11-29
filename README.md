@@ -253,6 +253,10 @@ docs/DEVIATIONS.md):
 | 2 | 89.5 (0.3) | 66.0 (1.8) | 56.2 (0.5) | 33.6 (0.5) | 61.3 (0.5) |
 | 3 | **90.0** (0.2) | **66.6** (0.4) | **59.0** (0.8) | **34.9** (1.1) | **62.6** (0.4) |
 
+<p align="center">
+    <img src="assets/iterative_training.png" width="760"/>
+</p>
+
 ## Repository Layout
 
 | Path | Contents |
