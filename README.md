@@ -5,6 +5,8 @@
 <p align="center">
     📄 <a href="https://arxiv.org/abs/XXXX.XXXXX"><b>Paper</b></a>
     &nbsp;|&nbsp;
+    📝 <a href="https://patrick-xu-py.github.io/xueqiang_patrick_xu/blog/opse/"><b>Blog</b></a>
+    &nbsp;|&nbsp;
     💻 <a href="https://github.com/<org>/OPSE"><b>GitHub</b></a>
     &nbsp;|&nbsp;
     🤗 <a href="https://huggingface.co/<hf-org>"><b>Models &amp; Data</b></a>
